@@ -3,6 +3,14 @@
 
 title = "secret-scan VPS rennesdev"
 
+# Étendre la config par défaut de gitleaks (sinon --config REMPLACE toutes les
+# règles par défaut et le scan devient aveugle — bug corrigé le 2026-12-01,
+# couvert par tests/test_scan_secrets.py).
+[extend]
+useDefault = true
+
+# (allowlist ci-dessous)
+
 # Faux positifs connus à ignorer (placeholders de doc, exemples)
 [allowlist]
   description = "Placeholders et exemples de documentation"
@@ -20,4 +28,8 @@ title = "secret-scan VPS rennesdev"
     '''(?i)docs/''',
     '''(?i)\.example$''',
     '''(?i)exemple''',
+    # Faux positif connu : le token du beacon Cloudflare Web Analytics
+    # (data-cf-beacon='{"token":"..."}') est PUBLIC par conception (présent dans
+    # le HTML de tout site CF). On l'ignore dans les templates front uniquement.
+    '''(?i)(^|/)frontend[^/]*-?index\.html$''',
   ]
